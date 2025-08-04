@@ -7,9 +7,6 @@ class Analyzer:
 
     def __init__(self):
         self.DataFrame = None
-        self.DataFrame_unique_0 = None
-        self.DataFrame_unique_1 = None
-        self.DataFrame_unique_undefined = None
 
         self.Uniques = None
 
@@ -19,7 +16,8 @@ class Analyzer:
     def load_dataframe(self, dataframe:pd.DataFrame):
         self.DataFrame = dataframe
 
-    def names_of_uniques(self, unique):
+    @staticmethod
+    def names_of_uniques(unique):
         if unique == 1:
             return 'antisemitic'
         elif unique == 0:
@@ -27,13 +25,7 @@ class Analyzer:
         else:
             return 'unspecified'
 
-    def load_subtables(self):
-        dataframe = self.DataFrame
-        self.DataFrame_unique_1 = dataframe[dataframe['Biased'] == 1]
-        self.DataFrame_unique_0 = dataframe[dataframe['Biased'] == 0]
-        self.DataFrame_unique_undefined = dataframe[dataframe['Biased'] != 0 and dataframe['Biased'] != 1]
-
-    def analyze_by_category(self):
+    def tweets_by_category(self):
         dataframe = self.DataFrame
         how_many_tweets_per_unique = {}
 
@@ -54,14 +46,14 @@ class Analyzer:
 
         for unique in uniques:
             mask = dataframe['Biased'] == unique
-            mean_per_unique[self.names_of_uniques(unique)] = self.calculate_mean(dataframe[mask])
+            mean_per_unique[self.names_of_uniques(unique)] = self.calculate_mean_of_words_for_given_df(dataframe[mask])
 
-        mean_per_unique['total'] = self.calculate_mean(dataframe)
+        mean_per_unique['total'] = self.calculate_mean_of_words_for_given_df(dataframe)
 
         self.result['average_length'] = mean_per_unique
 
     @staticmethod
-    def calculate_mean(dataframe:pd.DataFrame):
+    def calculate_mean_of_words_for_given_df(dataframe:pd.DataFrame):
         
         tweets = dataframe['Text'].tolist()
 
@@ -74,7 +66,7 @@ class Analyzer:
         return len_of_the_words / len(tweets)
 
 
-    def most_three_tweets(self):
+    def most_three_largest_tweets(self):
         dataframe = self.DataFrame
         uniques = self.Uniques
 
@@ -82,16 +74,18 @@ class Analyzer:
 
         for unique in uniques:
             mask = dataframe['Biased'] == unique
-            three_per_unique[self.names_of_uniques(unique)] = self.three_most_len(dataframe[mask])
+            three_per_unique[self.names_of_uniques(unique)] = self.most_three_largest_tweets_for_given_df(dataframe[mask])
 
-        three_per_unique['total'] = self.three_most_len(dataframe)
+        three_per_unique['total'] = self.most_three_largest_tweets_for_given_df(dataframe)
 
         self.result['average_length'] = three_per_unique
 
 
     @staticmethod
-    def three_most_len(dataframe:pd.DataFrame):
-        return dataframe.sort_values(by='len').head(3)
+    def most_three_largest_tweets_for_given_df(dataframe:pd.DataFrame):
+        inner_dataframe = dataframe
+        inner_dataframe['len'] = dataframe['Text'].apply(lambda x:len(x))
+        return inner_dataframe.sort_values(by='len').head(3)
 
 
     def ten_most_shown_words(self):
@@ -120,7 +114,7 @@ class Analyzer:
         self.result['common_words'] = ten_most_words
 
 
-    def uppers(self):
+    def how_many_uppers_words(self):
 
         dataframe = self.DataFrame
         uppers_per_unique = {}
@@ -129,14 +123,14 @@ class Analyzer:
 
         for unique in uniques:
             mask = dataframe['Biased'] == unique
-            uppers_per_unique[self.names_of_uniques(unique)] = self.calculate_uppercase(dataframe[mask])
+            uppers_per_unique[self.names_of_uniques(unique)] = self.how_many_uppers_words_for_given_df(dataframe[mask])
 
-        uppers_per_unique['total'] = self.calculate_uppercase(dataframe)
+        uppers_per_unique['total'] = self.how_many_uppers_words_for_given_df(dataframe)
 
         self.result['uppercase_words'] = uppers_per_unique
 
     @staticmethod
-    def calculate_uppercase(dataframe:pd.DataFrame):
+    def how_many_uppers_words_for_given_df(dataframe:pd.DataFrame):
 
         texts = dataframe['Text'].tolist()
 
@@ -152,5 +146,7 @@ class Analyzer:
         return true_or_false_for_pairing.count(True)
 
     def save_as_json(self):
-        with open('../results/result.json', 'w'):
-            self.DataFrame.to_csv('../results/result.json')
+        with open('../results/result.txt', 'w') as file:
+            file.write(str(self.result))
+            # file.write(json.dumps(self.result))
+

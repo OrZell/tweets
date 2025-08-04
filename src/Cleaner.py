@@ -9,11 +9,11 @@ class Cleaner:
         self.DataFrame = dataframe
 
     def drop_unnecessary_columns(self):
-        self.DataFrame.drop(columns=['TweetID', 'Username', 'CreateDate', 'Keyword'], inplace=True)
+        self.DataFrame.drop(columns=['TweetID', 'Username', 'CreateDate', 'Keyword', 'len'], inplace=True)
 
     def remove_signs(self):
 
-        signs = ',.!?'
+        signs = ['.', ',', '!', '?', ';', ':', '"', "'", '(', ')','-','_']
 
         dataframe = self.DataFrame
 
@@ -43,6 +43,6 @@ class Cleaner:
         self.DataFrame = dataframe.drop(index=indexs)
 
     def save_to_file(self):
-        with open('../results/tweets_dataset_cleaned.csv', 'w') as file:
-            file.write()
+        with open('../results/tweets_dataset_cleaned.csv', 'w') as fil:
+            self.DataFrame.to_csv('../results/tweets_dataset_cleaned.csv')
 
