@@ -1,3 +1,6 @@
+import json
+from turtledemo.paint import switchupdown
+
 import pandas as pd
 
 class Analyzer:
@@ -8,12 +11,21 @@ class Analyzer:
         self.DataFrame_unique_1 = None
         self.DataFrame_unique_undefined = None
 
-        self.How_Many_Tweets_Per_Unique = None
+        self.Uniques = None
 
+        self.result = {}
 
 
     def load_dataframe(self, dataframe:pd.DataFrame):
         self.DataFrame = dataframe
+
+    def names_of_uniques(self, unique):
+        if unique == 1:
+            return 'antisemitic'
+        elif unique == 0:
+            return 'non_antisemitic'
+        else:
+            return 'unspecified'
 
     def load_subtables(self):
         dataframe = self.DataFrame
@@ -23,28 +35,30 @@ class Analyzer:
 
     def analyze_by_category(self):
         dataframe = self.DataFrame
-
-        uniques = dataframe['Biased'].unique()
         how_many_tweets_per_unique = {}
 
+        uniques = dataframe['Biased'].unique()
+        self.Uniques = uniques
+
         for unique in uniques:
-            how_many_tweets_per_unique[unique] = dataframe[dataframe['Biased'] == unique].shape[0]
+            how_many_tweets_per_unique[self.names_of_uniques(unique)] = dataframe[dataframe['Biased'] == unique].shape[0]
 
         how_many_tweets_per_unique['total'] = dataframe.shape[0]
-        self.How_Many_Tweets_Per_Unique = how_many_tweets_per_unique
+        self.result['total_tweets'] = how_many_tweets_per_unique
 
     def calculate_mean_of_words(self):
         dataframe = self.DataFrame
-
-        uniques = dataframe['Biased'].unique()
+        uniques = self.Uniques
 
         mean_per_unique = {}
 
         for unique in uniques:
             mask = dataframe['Biased'] == unique
-            mean_per_unique[unique] = self.calculate_mean(dataframe[mask])
+            mean_per_unique[self.names_of_uniques(unique)] = self.calculate_mean(dataframe[mask])
 
         mean_per_unique['total'] = self.calculate_mean(dataframe)
+
+        self.result['average_length'] = mean_per_unique
 
     @staticmethod
     def calculate_mean(dataframe:pd.DataFrame):
@@ -62,16 +76,17 @@ class Analyzer:
 
     def most_three_tweets(self):
         dataframe = self.DataFrame
+        uniques = self.Uniques
 
-        uniques = dataframe['Biased'].unique()
-
-        mean_per_unique = {}
+        three_per_unique = {}
 
         for unique in uniques:
             mask = dataframe['Biased'] == unique
-            mean_per_unique[unique] = self.three_most_len(dataframe[mask])
+            three_per_unique[self.names_of_uniques(unique)] = self.three_most_len(dataframe[mask])
 
-        mean_per_unique['total'] = self.three_most_len(dataframe)
+        three_per_unique['total'] = self.three_most_len(dataframe)
+
+        self.result['average_length'] = three_per_unique
 
 
     @staticmethod
@@ -99,7 +114,44 @@ class Analyzer:
             else:
                 words_and_counts[i] = 1
 
-        sorted_words_and_counts = sorted(words_and_counts.items(), key=lambda x: x[1], reverse=True)
-        ten_most_words = sorted_words_and_counts[:10]
-        return ten_most_words
+        sorted_words_and_counts = sorted(words_and_counts.items(), key=lambda x: x[1], reverse=True)[:10]
+        ten_most_words = [x[0] for x in sorted_words_and_counts]
 
+        self.result['common_words'] = ten_most_words
+
+
+    def uppers(self):
+
+        dataframe = self.DataFrame
+        uppers_per_unique = {}
+
+        uniques = self.Uniques
+
+        for unique in uniques:
+            mask = dataframe['Biased'] == unique
+            uppers_per_unique[self.names_of_uniques(unique)] = self.calculate_uppercase(dataframe[mask])
+
+        uppers_per_unique['total'] = self.calculate_uppercase(dataframe)
+
+        self.result['uppercase_words'] = uppers_per_unique
+
+    @staticmethod
+    def calculate_uppercase(dataframe:pd.DataFrame):
+
+        texts = dataframe['Text'].tolist()
+
+        texts = [x.split() for x in texts]
+
+        all_words = []
+
+        for i in texts:
+            all_words += i
+
+        true_or_false_for_pairing = [x == x.upper() for x in all_words]
+
+        return true_or_false_for_pairing.count(True)
+
+    def save_as_json(self):
+        with open('../results/result.json', 'w') as file:
+            file.write(json.dumps(self.result, indent=4))
+            file.close()
