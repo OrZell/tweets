@@ -33,8 +33,11 @@ class Cleaner:
 
         dataframe = self.DataFrame
 
-        mask = dataframe['Biased'] != 1 and dataframe['Biased'] != 0
+        try:
+            mask = dataframe['Biased'] != 1 and dataframe['Biased'] != 0
+        except:
+            mask = [False for i in range(len(dataframe))]
 
-        dataframe.drop(dataframe[mask], inplace=True)
+        indexs = dataframe[mask].index.tolist()
 
-        self.DataFrame = dataframe
+        self.DataFrame = dataframe.drop(index=indexs)
