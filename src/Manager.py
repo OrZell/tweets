@@ -8,7 +8,7 @@ class Manager:
         self.Loader = Loader()
         self.DataFrame = None
         self.Analyzer = None
-        # self.Cleaner = None
+        self.Cleaner = None
 
     def load_file(self):
         self.Loader.load_from_path('../data/tweets_dataset.csv')

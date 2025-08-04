@@ -78,14 +78,14 @@ class Analyzer:
 
         three_per_unique['total'] = self.most_three_largest_tweets_for_given_df(dataframe)
 
-        self.result['average_length'] = three_per_unique
+        self.result['longest_3_tweets'] = three_per_unique
 
 
     @staticmethod
     def most_three_largest_tweets_for_given_df(dataframe:pd.DataFrame):
         inner_dataframe = dataframe
         inner_dataframe['len'] = dataframe['Text'].apply(lambda x:len(x))
-        return inner_dataframe.sort_values(by='len').head(3)
+        return inner_dataframe.sort_values(by='len').head(3)['Text'].tolist()
 
 
     def ten_most_shown_words(self):
@@ -147,6 +147,5 @@ class Analyzer:
 
     def save_as_json(self):
         with open('../results/result.txt', 'w') as file:
-            file.write(str(self.result))
-            # file.write(json.dumps(self.result))
+            file.write(json.dumps(self.result))
 
