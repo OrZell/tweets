@@ -41,3 +41,8 @@ class Cleaner:
         indexs = dataframe[mask].index.tolist()
 
         self.DataFrame = dataframe.drop(index=indexs)
+
+    def save_to_file(self):
+        with open('../results/tweets_dataset_cleaned.csv', 'w') as file:
+            file.write()
+

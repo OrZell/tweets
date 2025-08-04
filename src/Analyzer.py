@@ -152,6 +152,5 @@ class Analyzer:
         return true_or_false_for_pairing.count(True)
 
     def save_as_json(self):
-        with open('../results/result.json', 'w') as file:
-            file.write(json.dumps(self.result, indent=4))
-            file.close()
+        with open('../results/result.json', 'w'):
+            self.DataFrame.to_csv('../results/result.json')
